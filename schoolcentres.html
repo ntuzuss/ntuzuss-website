@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>School Centres</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #ffffe0;
+      text-align: center;
+    }
+    .all-centres-link, .alphabet-filter a {
+      padding: 6px 10px;
+      margin: 5px;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 4px;
+    }
+    .all-centres-link {
+      background-color: #88ff88;
+      display: inline-block;
+    }
+    .alphabet-filter a {
+      background-color: #cce5ff;
+      color: #000;
+    }
+    .search-bar {
+      margin: 20px;
+    }
+    .search-bar input {
+      padding: 8px;
+      width: 300px;
+      font-size: 14px;
+    }
+    .school-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .school {
+      width: 30%;
+      padding: 5px;
+      text-align: left;
+      margin: 5px;
+      background-color: #f1f1f1;
+      border-radius: 5px;
+    }
+    .pagination {
+      margin-top: 20px;
+    }
+    .pagination button {
+      margin: 5px;
+      padding: 8px 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#" class="all-centres-link" onclick="filterByLetter('ALL')">ALL CENTRES</a>
+
+  <div class="alphabet-filter">
+    <p>CLICK ANY LETTER BELOW TO FILTER CENTRES BY ALPHABET</p>
+    <div id="alphabet-links"></div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search school by name or code..." onkeyup="searchSchools()">
+  </div>
+
+  <div class="school-list" id="schoolList"></div>
+  <div class="pagination" id="pagination"></div>
+
+  <script>
+    const schools = [
+      { name: "MAAHAD ISTIQAMA SEC. SCHOOL - S3110", pdf: "pdfs/MAAHAD.pdf" },
+      { name: "MAABA TANDIKA SEC. SCHOOL - S0823", pdf: "pdfs/MAABA.pdf" },
+      { name: "MBEYA SEC. SCHOOL - S1001", pdf: "pdfs/MBEYA.pdf" }
+    ];
+
+    const schoolsPerPage = 100;
+    let currentPage = 1;
+    let filteredSchools = [...schools];
+
+    function initAlphabet() {
+      const alphabetLinks = document.getElementById('alphabet-links');
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      letters.forEach(letter => {
+        const a = document.createElement('a');
+        a.href = '#';
+        a.textContent = letter;
+        a.onclick = () => filterByLetter(letter);
+        alphabetLinks.appendChild(a);
+      });
+    }
+
+    function renderSchools() {
+      const schoolList = document.getElementById('schoolList');
+      schoolList.innerHTML = "";
+
+      const start = (currentPage - 1) * schoolsPerPage;
+      const end = start + schoolsPerPage;
+      const paginated = filteredSchools.slice(start, end);
+
+      if (paginated.length === 0) {
+        schoolList.innerHTML = "<p>No schools found.</p>";
+        return;
+      }
+
+      paginated.forEach(school => {
+        const div = document.createElement('div');
+        div.className = 'school';
+
+        const link = document.createElement('a');
+        link.href = school.pdf;
+        link.textContent = school.name;
+        link.target = '_blank'; // Open PDF in new tab
+
+        div.appendChild(link);
+        schoolList.appendChild(div);
+      });
+
+      renderPagination();
+    }
+
+    function renderPagination() {
+      const pagination = document.getElementById('pagination');
+      pagination.innerHTML = "";
+
+      const pageCount = Math.ceil(filteredSchools.length / schoolsPerPage);
+      for (let i = 1; i <= pageCount; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i;
+        btn.onclick = () => {
+          currentPage = i;
+          renderSchools();
+        };
+        if (i === currentPage) btn.style.backgroundColor = '#d0f0d0';
+        pagination.appendChild(btn);
+      }
+    }
+
+    function filterByLetter(letter) {
+      currentPage = 1;
+      if (letter === 'ALL') {
+        filteredSchools = [...schools];
+      } else {
+        filteredSchools = schools.filter(s => s.name.trim().startsWith(letter));
+      }
+      document.getElementById('searchInput').value = "";
+      renderSchools();
+    }
+
+    function searchSchools() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      currentPage = 1;
+      filteredSchools = schools.filter(school => school.name.toLowerCase().includes(query));
+      renderSchools();
+    }
+
+    // Init
+    initAlphabet();
+    renderSchools();
+  </script>
+
+</body>
+</html>
